@@ -1,6 +1,57 @@
 services:
+  rustfs:
+    image: rustfs/rustfs:1.0.1
+    restart: unless-stopped
+    environment:
+      RUSTFS_ACCESS_KEY: ${STORAGE__RUSTFS__ACCESS_KEY:-rustfsadmin}
+      RUSTFS_SECRET_KEY: ${STORAGE__RUSTFS__SECRET_KEY:-rustfsadmin}
+    volumes:
+      - rustfs_data:/data
+    expose:
+      - "9000"
+
   safebucket:
     image: renizmy/safebucket:ec78512
     restart: unless-stopped
+    depends_on:
+      - rustfs
     environment:
       TZ: Asia/Shanghai
+      APP__PROFILE: ${APP__PROFILE:-default}
+      APP__API_URL: ${APP__API_URL:-http://localhost:8080}
+      APP__WEB_URL: ${APP__WEB_URL:-http://localhost:8080}
+      APP__PORT: ${APP__PORT:-8080}
+      APP__TOKEN_SECRET: ${APP__TOKEN_SECRET:?set a secret}
+      APP__ADMIN_EMAIL: ${APP__ADMIN_EMAIL:?set an admin email}
+      APP__ADMIN_PASSWORD: ${APP__ADMIN_PASSWORD:?set an admin password}
+      APP__ALLOWED_ORIGINS: ${APP__ALLOWED_ORIGINS:-http://localhost:8080}
+      APP__MFA_ENCRYPTION_KEY: ${APP__MFA_ENCRYPTION_KEY:?set exactly 32 characters}
+      DATABASE__TYPE: sqlite
+      DATABASE__SQLITE__PATH: /app/data/safebucket.db
+      CACHE__TYPE: memory
+      STORAGE__TYPE: rustfs
+      STORAGE__RUSTFS__BUCKET_NAME: ${STORAGE__RUSTFS__BUCKET_NAME:-safebucket}
+      STORAGE__RUSTFS__ENDPOINT: ${STORAGE__RUSTFS__ENDPOINT:-rustfs:9000}
+      STORAGE__RUSTFS__EXTERNAL_ENDPOINT: ${STORAGE__RUSTFS__EXTERNAL_ENDPOINT:-http://localhost:9000}
+      STORAGE__RUSTFS__ACCESS_KEY: ${STORAGE__RUSTFS__ACCESS_KEY:-rustfsadmin}
+      STORAGE__RUSTFS__SECRET_KEY: ${STORAGE__RUSTFS__SECRET_KEY:-rustfsadmin}
+      EVENTS__TYPE: memory
+      EVENTS__QUEUES__NOTIFICATIONS__NAME: safebucket-notifications
+      EVENTS__QUEUES__BUCKET_EVENTS__NAME: safebucket-bucket-events
+      EVENTS__QUEUES__OBJECT_DELETION__NAME: safebucket-object-deletion
+      NOTIFIER__TYPE: filesystem
+      NOTIFIER__FILESYSTEM__DIRECTORY: /app/data/notifications
+      ACTIVITY__TYPE: filesystem
+      ACTIVITY__FILESYSTEM__DIRECTORY: /app/data/activity
+      AUTH__PROVIDERS__KEYS: local
+      AUTH__PROVIDERS__LOCAL__NAME: local
+      AUTH__PROVIDERS__LOCAL__TYPE: local
+      AUTH__PROVIDERS__LOCAL__SHARING__ALLOWED: "true"
+    volumes:
+      - safebucket_data:/app/data
+    ports:
+      - "8080:8080"
+
+volumes:
+  rustfs_data:
+  safebucket_data:
