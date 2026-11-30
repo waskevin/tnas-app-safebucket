@@ -1,6 +1,5 @@
 # Safebucket for TerraMaster TOS
 
-用于 TerraMaster TOS 的容器应用说明与发布准备材料。
 
 ## 应用信息
 
@@ -19,6 +18,3 @@
 
 ## 状态
 
-- 本地说明材料已准备。
-- TerraMaster 审核：未提交。
-- 本仓库仅用于应用说明与打包准备。
